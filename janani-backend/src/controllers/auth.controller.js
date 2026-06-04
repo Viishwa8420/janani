@@ -50,7 +50,7 @@ exports.login = async (req, res) => {
   }
 };
 
-// ─── Admin: Customer Create Karna ──────────────
+// ─── Admin: Customer Create ────────────────────
 exports.createCustomer = async (req, res) => {
   try {
     const { name, phone } = req.body;
@@ -60,7 +60,6 @@ exports.createCustomer = async (req, res) => {
     }
 
     const existing = await User.findOne({ phone });
-
     if (existing) {
       return error(res, 'Customer with this phone already exists', 400);
     }
@@ -69,8 +68,7 @@ exports.createCustomer = async (req, res) => {
     const hashed = await bcrypt.hash(defaultPassword, 10);
 
     const customer = await User.create({
-      name,
-      phone,
+      name, phone,
       password: hashed,
       role: 'customer',
       isPasswordReset: false
@@ -81,7 +79,7 @@ exports.createCustomer = async (req, res) => {
       name: customer.name,
       phone: customer.phone,
       role: customer.role,
-      defaultPassword: defaultPassword
+      defaultPassword
     }, 'Customer created successfully', 201);
 
   } catch (err) {
@@ -89,7 +87,20 @@ exports.createCustomer = async (req, res) => {
   }
 };
 
-// ─── Customer: Pehli Baar Password Reset ───────
+// ─── Admin: Get All Customers ──────────────────
+exports.getCustomers = async (req, res) => {
+  try {
+    const customers = await User.find({ role: 'customer' })
+      .select('-password')
+      .sort({ createdAt: -1 });
+
+    return success(res, customers, 'Customers fetched');
+  } catch (err) {
+    return error(res, err.message);
+  }
+};
+
+// ─── Customer: Reset Own Password ─────────────
 exports.resetPassword = async (req, res) => {
   try {
     const { newPassword } = req.body;
@@ -120,13 +131,12 @@ exports.resetPassword = async (req, res) => {
   }
 };
 
-// ─── Admin: Kisi Ka Bhi Password Reset Karna ───
+// ─── Admin: Reset Any Customer Password ───────
 exports.adminResetPassword = async (req, res) => {
   try {
     const { customerId } = req.params;
 
     const user = await User.findById(customerId);
-
     if (!user) {
       return error(res, 'Customer not found', 404);
     }
@@ -146,7 +156,7 @@ exports.adminResetPassword = async (req, res) => {
   }
 };
 
-// ─── Get Current User Info ──────────────────────
+// ─── Get Current User ──────────────────────────
 exports.getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select('-password');
