@@ -1,32 +1,34 @@
-export default function StatCard({ title, value, subtitle, icon: Icon, color = 'blue', trend }) {
+export default function StatCard({ title, value, subtitle, icon: Icon, color = 'orange' }) {
   const colors = {
-    blue:   { bg: 'bg-blue-50',   text: 'text-blue-600',   icon: 'bg-blue-100' },
-    green:  { bg: 'bg-green-50',  text: 'text-green-600',  icon: 'bg-green-100' },
-    orange: { bg: 'bg-orange-50', text: 'text-orange-600', icon: 'bg-orange-100' },
-    red:    { bg: 'bg-red-50',    text: 'text-red-600',    icon: 'bg-red-100' },
-    purple: { bg: 'bg-purple-50', text: 'text-purple-600', icon: 'bg-purple-100' },
+    orange: { bg: '#fff7ed', icon: '#f97316', text: '#ea580c', border: '#fed7aa' },
+    green:  { bg: '#f0fdf4', icon: '#16a34a', text: '#15803d', border: '#bbf7d0' },
+    blue:   { bg: '#eff6ff', icon: '#2563eb', text: '#1d4ed8', border: '#bfdbfe' },
+    red:    { bg: '#fef2f2', icon: '#dc2626', text: '#b91c1c', border: '#fecaca' },
+    purple: { bg: '#faf5ff', icon: '#9333ea', text: '#7e22ce', border: '#e9d5ff' },
+    yellow: { bg: '#fefce8', icon: '#ca8a04', text: '#a16207', border: '#fef08a' },
   };
-  const c = colors[color];
+  const c = colors[color] || colors.orange;
 
   return (
-    <div className={`card ${c.bg} border-0`}>
+    <div className="stat-card" style={{borderColor: c.border}}>
       <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-          <p className={`text-2xl font-bold mt-1 ${c.text}`}>{value}</p>
-          {subtitle && <p className="text-xs text-gray-400 mt-1">{subtitle}</p>}
+        <div className="flex-1">
+          <p style={{fontSize:'12px', fontWeight:600, color:'#9ca3af', textTransform:'uppercase', letterSpacing:'0.05em'}}>
+            {title}
+          </p>
+          <p style={{fontSize:'26px', fontWeight:700, color:c.text, marginTop:'6px', lineHeight:1}}>
+            {value}
+          </p>
+          {subtitle && (
+            <p style={{fontSize:'12px', color:'#9ca3af', marginTop:'6px'}}>{subtitle}</p>
+          )}
         </div>
         {Icon && (
-          <div className={`${c.icon} p-3 rounded-xl`}>
-            <Icon size={22} className={c.text} />
+          <div style={{background:c.bg, padding:'10px', borderRadius:'12px', flexShrink:0}}>
+            <Icon size={20} style={{color: c.icon}} />
           </div>
         )}
       </div>
-      {trend && (
-        <p className={`text-xs mt-3 font-medium ${trend > 0 ? 'text-green-600' : 'text-red-500'}`}>
-          {trend > 0 ? '↑' : '↓'} {Math.abs(trend)}% from yesterday
-        </p>
-      )}
     </div>
   );
 }
